@@ -1,0 +1,109 @@
+.review-page {
+  min-height: 100vh;
+  padding: 100px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #080b16;
+  color: #f5f7ff;
+}
+
+.review-card {
+  width: 100%;
+  max-width: 620px;
+  padding: 48px;
+  background: #111729;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 24px;
+}
+
+.review-eyebrow {
+  color: #7de3f4;
+  font-size: 11px;
+  letter-spacing: 2px;
+  font-weight: 700;
+}
+
+.review-card h1 {
+  margin: 24px 0 16px;
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-size: clamp(42px, 8vw, 64px);
+  line-height: 1.05;
+}
+
+.review-card h1 span {
+  color: #7a5af8;
+}
+
+.review-description {
+  color: #aab2c5;
+  line-height: 1.7;
+  margin-bottom: 32px;
+}
+
+.review-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.review-card label {
+  margin-top: 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.review-card input,
+.review-card select,
+.review-card textarea {
+  width: 100%;
+  padding: 15px;
+  color: #f5f7ff;
+  background: #0b1120;
+  border: 1px solid #29334a;
+  border-radius: 10px;
+  font: inherit;
+  outline: none;
+}
+
+.review-card input:focus,
+.review-card select:focus,
+.review-card textarea:focus {
+  border-color: #7a5af8;
+}
+
+.review-card textarea {
+  resize: vertical;
+}
+
+.review-card button {
+  margin-top: 20px;
+  padding: 17px;
+  border: none;
+  border-radius: 10px;
+  background: #2f6bff;
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.review-card button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.review-message {
+  margin-top: 15px;
+  color: #7de3f4;
+  line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+  .review-page {
+    padding: 50px 16px;
+  }
+
+  .review-card {
+    padding: 28px 20px;
+  }
+}

@@ -1,42 +1,82 @@
-import brand, { emailUrl, socialLinks } from '../config/brand';
-import ExternalLink from './ExternalLink';
-import Logo from './Logo';
+import React from "react";
+import Logo from "./Logo";
+import "./Footer.css";
 
-export default function Footer() {
+function Footer() {
+  const currentYear = new Date().getFullYear();
+
+  const footerLinks = [
+    { label: "Home", href: "#home" },
+    { label: "About", href: "#about" },
+    { label: "Services", href: "#services" },
+    { label: "Our Work", href: "#projects" },
+    { label: "Process", href: "#process" },
+    { label: "Contact", href: "#contact" },
+  ];
+
   return (
     <footer className="footer">
-      <div className="w">
-        <div className="footer-grid">
-          <div>
-            <a className="brand" href="#top">
-              <Logo /> {brand.name}
+      <div className="footer-container">
+        <div className="footer-main">
+          <div className="footer-brand">
+            <Logo variant="dark" />
+
+            <p>
+              We create modern digital experiences
+              that help businesses stand out and grow.
+            </p>
+
+            <a href="mailto:charlessamuelraymond@gmail.com">
+              charlessamuelraymond@gmail.com ↗
             </a>
-            <p>{brand.tagline}</p>
           </div>
-          <ul>
-            <li><a href="#about">About</a></li>
-            <li><a href="#services">Services</a></li>
-            <li><a href="#work">Work</a></li>
-            <li><a href="#process">Process</a></li>
-            <li><a href="#contact">Contact</a></li>
-          </ul>
-          <ul>
-            {socialLinks.map((s) => (
-              <li key={s.label}>
-                <ExternalLink href={s.url}>{s.label}</ExternalLink>
-              </li>
-            ))}
-            {emailUrl && (
-              <li>
-                <a href={emailUrl}>Email</a>
-              </li>
-            )}
-          </ul>
+
+          <div className="footer-navigation">
+            <h3>Explore</h3>
+
+            <ul>
+              {footerLinks.map((link) => (
+                <li key={link.label}>
+                  <a href={link.href}>{link.label}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="footer-connect">
+            <h3>Let's Connect</h3>
+
+            <p>
+              Have a project in mind? Let's create
+              something meaningful together.
+            </p>
+
+            <a
+              href="https://wa.me/2348136362066"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Start a Conversation ↗
+            </a>
+          </div>
         </div>
-        <div className="copy">
-          © {new Date().getFullYear()} {brand.name}. All rights reserved.
+
+        <div className="footer-bottom">
+          <p>
+            © {currentYear} RAY DIGITAL. All rights reserved.
+          </p>
+
+          <p className="footer-tagline">
+            YOUR BUSINESS, ONLINE.
+          </p>
+
+          <a href="#home" className="footer-back-top">
+            Back to top ↑
+          </a>
         </div>
       </div>
     </footer>
   );
 }
+
+export default Footer;

@@ -1,45 +1,20 @@
-import './App.css';
+import React from "react";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 
-import Navbar from './components/Navbar';
-import Hero from './components/Hero';
-import About from './components/About';
-import Services from './components/Services';
-import Projects from './components/Projects';
-import Process from './components/Process';
-import Pricing from './components/Pricing';
-import Stats from './components/Stats';
-import FAQ from './components/FAQ';
-import Contact from './components/Contact';
-import Footer from './components/Footer';
-import WhatsAppButton from './components/WhatsAppButton';
+import Home from "./pages/Home";
+import Review from "./pages/Review";
 
-import useReveal from './hooks/useReveal';
+import "./styles/global.css";
 
-export default function App() {
-  useReveal();
-
+function App() {
   return (
-    <>
-      <a className="sr" href="#main">
-        Skip to content
-      </a>
-
-      <Navbar />
-
-      <main id="main">
-        <Hero />
-        <Stats />
-        <About />
-        <Services />
-        <Projects />
-        <Process />
-        <Pricing />
-        <FAQ />
-        <Contact />
-      </main>
-
-      <Footer />
-      <WhatsAppButton />
-    </>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/review" element={<Review />} />
+      </Routes>
+    </BrowserRouter>
   );
 }
+
+export default App;

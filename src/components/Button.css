@@ -1,0 +1,64 @@
+.ray-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 50px;
+  padding: 0 25px;
+  border: 1px solid transparent;
+  border-radius: 50px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease,
+    background 0.3s ease,
+    border-color 0.3s ease;
+}
+
+.ray-button:hover {
+  transform: translateY(-3px);
+}
+
+.ray-button-primary {
+  color: #ffffff;
+  background: var(--gradient-beam);
+  box-shadow: 0 8px 25px rgba(47, 107, 255, 0.2);
+}
+
+.ray-button-primary:hover {
+  box-shadow: 0 12px 35px rgba(47, 107, 255, 0.35);
+}
+
+.ray-button-secondary {
+  color: #ffffff;
+  background: transparent;
+  border-color: var(--border-dark);
+}
+
+.ray-button-secondary:hover {
+  border-color: var(--color-blue);
+  background: rgba(47, 107, 255, 0.08);
+}
+
+.ray-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.ray-button:focus-visible {
+  outline: 3px solid var(--color-cyan);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ray-button {
+    transition: none;
+  }
+}

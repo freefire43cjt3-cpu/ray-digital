@@ -1,15 +1,27 @@
-import { whatsappUrl } from '../config/brand';
-import ExternalLink from './ExternalLink';
+import "./WhatsAppButton.css";
 
-// Floating chat button, bottom-right on every page.
 export default function WhatsAppButton() {
-  if (!whatsappUrl) return null;
+  const phone = "2348136362066";
+  const message = encodeURIComponent(
+    "Hello RAY DIGITAL, I'd like to make an enquiry about your web development services."
+  );
+
   return (
-    <ExternalLink className="wa-float" href={`${whatsappUrl}?text=${encodeURIComponent('Hi, I saw your website and I need a website for my business.')}`}>
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
-        <path d="M12 3C6.5 3 2 7 2 12c0 1.9.6 3.700 1.700 5.100L2.800 21l4.100-1.100A10 10 0 0 0 12 21c5.500 0 10-4 10-9s-4.500-9-10-9z" />
+    <a
+      href={`https://wa.me/${phone}?text=${message}`}
+      className="whatsapp-float"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Chat with RAY DIGITAL on WhatsApp"
+    >
+      <span className="whatsapp-tooltip">Chat with us</span>
+
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <path
+          fill="currentColor"
+          d="M16 .5A15.4 15.4 0 0 0 2.7 23.7L.5 31.5l8-2.1A15.5 15.5 0 1 0 16 .5Zm0 28.2a12.7 12.7 0 0 1-6.5-1.8l-.5-.3-4.8 1.3 1.3-4.7-.3-.5A12.7 12.7 0 1 1 16 28.7Zm7-9.5c-.4-.2-2.2-1.1-2.5-1.2-.3-.1-.6-.2-.8.2-.3.4-1 1.2-1.2 1.4-.2.2-.4.3-.8.1-.4-.2-1.6-.6-3-1.9-1.1-1-1.9-2.2-2.1-2.6-.2-.4 0-.6.2-.8l.6-.7.4-.6c.1-.2 0-.4 0-.6l-1.1-2.7c-.3-.7-.6-.6-.8-.6h-.7c-.3 0-.7.1-1 .5-.4.4-1.3 1.3-1.3 3.1s1.3 3.6 1.5 3.8c.2.3 2.6 4 6.3 5.5.9.4 1.6.6 2.2.7.9.3 1.7.2 2.3.1.7-.1 2.2-.9 2.5-1.8.3-.9.3-1.6.2-1.8-.1-.1-.3-.2-.7-.4Z"
+        />
       </svg>
-      <span>Chat with me</span>
-    </ExternalLink>
+    </a>
   );
 }

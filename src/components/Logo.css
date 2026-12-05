@@ -1,0 +1,65 @@
+.ray-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  text-decoration: none;
+  transition: opacity 0.3s ease;
+}
+
+.ray-logo:hover {
+  opacity: 0.85;
+}
+
+.ray-logo-symbol {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+}
+
+.ray-logo-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+
+.ray-logo-name {
+  font-family: var(--font-heading);
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -1.5px;
+}
+
+.ray-logo-subtitle {
+  margin-top: 5px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 4px;
+  background: var(--gradient-highlight);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Dark background */
+.ray-logo-dark .ray-logo-name {
+  color: #ffffff;
+}
+
+/* Light background */
+.ray-logo-light .ray-logo-name {
+  color: #11182b;
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .ray-logo-symbol {
+    width: 42px;
+    height: 42px;
+  }
+
+  .ray-logo-name {
+    font-size: 22px;
+  }
+}
