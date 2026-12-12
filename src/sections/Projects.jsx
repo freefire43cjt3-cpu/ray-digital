@@ -2,11 +2,11 @@ import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState } f
 import { AnimatePresence, motion, useReducedMotion, useScroll } from "framer-motion";
 import projects from "../data/projects";
 import WorkFallback from "../components/work/WorkFallback";
+import useSceneLifecycle from "../hooks/useSceneLifecycle";
 import "./Projects.css";
 
 /* The heavy 3D code only downloads when the section is close to the screen */
 const WorkScene = lazy(() => import("../components/work/WorkScene"));
-
 const EASE = [0.22, 1, 0.36, 1];
 const container = {
   hidden: {},
@@ -70,8 +70,8 @@ export default function Projects() {
   const [mobile] = useState(
     () => window.matchMedia("(max-width: 768px), (pointer: coarse)").matches
   );
-  const [near, setNear] = useState(false);
-  const [visible, setVisible] = useState(false);
+  /* mounts the 3D scene when near, destroys it when far, pauses it off screen */
+  const { mount: mount3D, active } = useSceneLifecycle(sectionRef);
 
   const project = projects[view.index];
 
@@ -98,21 +98,6 @@ export default function Projects() {
       }),
     [scrollYProgress]
   );
-
-  /* Load the 3D scene only when near the screen, pause it when away */
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el || !("IntersectionObserver" in window)) return undefined;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        setVisible(entry.isIntersecting);
-        if (entry.isIntersecting) setNear(true);
-      },
-      { rootMargin: "250px 0px" }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
 
   const onKeyDown = (e) => {
     if (e.key === "ArrowRight") step(1);
@@ -207,13 +192,13 @@ export default function Projects() {
 
             <div className="pj__canvas">
               {webgl ? (
-                near && (
+                mount3D && (
                   <SceneBoundary fallback={fallback}>
                     <Suspense fallback={<span className="pj__loader" aria-label="Loading 3D preview" />}>
                       <WorkScene
                         projects={projects}
                         index={view.index}
-                        active={visible}
+                        active={active}
                         reduced={Boolean(reduced)}
                         mobile={mobile}
                         progress={progress}

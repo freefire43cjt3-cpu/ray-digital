@@ -6,11 +6,13 @@ import {
   useTransform,
 } from "framer-motion";
 import TiltCard from "../components/TiltCard";
+import useSceneLifecycle from "../hooks/useSceneLifecycle";
 import "./About.css";
 
 const AboutScene = lazy(() => import("../components/AboutScene"));
 
-
+/* ===== EDIT HERE ===== */
+/* Put your photo at: public/images/raymond.png */
 const PORTRAIT = `${process.env.PUBLIC_URL}/images/raymond.png`;
 const NAME = "Raymond";
 
@@ -97,8 +99,8 @@ export default function About() {
     () => window.matchMedia("(pointer: coarse)").matches
   );
   const [photoOk, setPhotoOk] = useState(true);
-  const [near, setNear] = useState(false);
-  const [visible, setVisible] = useState(false);
+  /* mounts the 3D scene when near, destroys it when far, pauses it off screen */
+  const { mount: mount3D, active } = useSceneLifecycle(sectionRef);
 
   /* Scroll parallax for the background glows */
   const { scrollYProgress } = useScroll({
@@ -107,21 +109,6 @@ export default function About() {
   });
   const y1 = useTransform(scrollYProgress, [0, 1], [90, -90]);
   const y2 = useTransform(scrollYProgress, [0, 1], [-70, 70]);
-
-  /* Load the 3D layer only when the section is close, pause it when away */
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el || !("IntersectionObserver" in window)) return undefined;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        setVisible(entry.isIntersecting);
-        if (entry.isIntersecting) setNear(true);
-      },
-      { rootMargin: "200px 0px" }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
 
   /* Mouse parallax: sets --mx / --my (-1 to 1) on the portrait area */
   useEffect(() => {
@@ -190,11 +177,11 @@ export default function About() {
           viewport={{ once: true, margin: "-80px" }}
           transition={{ duration: 1, ease: EASE }}
         >
-          {webgl && !reduced && near && (
+          {webgl && !reduced && mount3D && (
             <div className="ab__canvas">
               <SceneBoundary>
                 <Suspense fallback={null}>
-                  <AboutScene active={visible} />
+                  <AboutScene active={active} />
                 </Suspense>
               </SceneBoundary>
             </div>

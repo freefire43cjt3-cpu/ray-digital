@@ -21,6 +21,7 @@ import {
   paintPhone,
   resolveSrc,
 } from "./ScreenArt";
+import FpsLimit from "../FpsLimit";
 
 /* Palette sampled from the RAY DIGITAL logo */
 const CYAN = "#1ac1fd";
@@ -495,7 +496,7 @@ function Content({ projects, index, reduced, mobile, progress, hover }) {
         scale={13}
         blur={2.6}
         far={4.5}
-        resolution={mobile ? 256 : 512}
+        resolution={mobile ? 128 : 256}
         color="#02030a"
         frames={reduced ? 1 : Infinity}
       />
@@ -509,13 +510,14 @@ export default function WorkScene({ projects, index, active = true, reduced = fa
 
   return (
     <Canvas
-      frameloop={reduced ? "demand" : active ? "always" : "never"}
+      frameloop={reduced || active ? "demand" : "never"}
       dpr={dpr}
       camera={{ position: [0, 1.7, mobile ? 10.4 : 8.6], fov: 35 }}
       gl={{ antialias: !mobile, alpha: true, powerPreference: "high-performance" }}
       onCreated={({ camera }) => camera.lookAt(0, 1.2, 0)}
       style={{ pointerEvents: "none" }}
     >
+      {!reduced && active && <FpsLimit fps={60} />}
       <PerformanceMonitor onDecline={() => setDpr(1)} onIncline={() => setDpr(maxDpr)} />
       <Content
         projects={projects}

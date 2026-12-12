@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import pricingConfig from "../data/pricingConfig";
+import useSceneLifecycle from "../hooks/useSceneLifecycle";
 import "./Pricing.css";
 
 const EASE = [0.22, 1, 0.36, 1];
@@ -127,16 +128,15 @@ function PackageCard({ pkg, currency, index, reduced }) {
             </ul>
 
             <a
-  href={pkg.whatsappUrl}
-  target="_blank"
-  rel="noopener noreferrer"
-  className={`pr-btn ${pkg.highlight ? "pr-btn--primary" : "pr-btn--ghost"}`}
->
-  <span>{pkg.cta}</span>
-  <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
-    <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-</a>
+              href="#contact"
+              className={`pr-btn ${pkg.highlight ? "pr-btn--primary" : "pr-btn--ghost"}`}
+              onClick={(e) => scrollToContact(e, reduced)}
+            >
+              <span>{pkg.cta}</span>
+              <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </a>
           </div>
         </article>
         <span className="pr-ground" aria-hidden="true" />
@@ -147,11 +147,13 @@ function PackageCard({ pkg, currency, index, reduced }) {
 
 export default function Pricing() {
   const reduced = useReducedMotion();
+  const sectionRef = useRef(null);
+  useSceneLifecycle(sectionRef, { scene: false }); /* pauses the CSS animations while off screen */
   const { section, currency, packages, custom, note } = pricingConfig;
   const initial = reduced ? "show" : "hidden";
 
   return (
-    <section className="pr" id="pricing">
+    <section className="pr" id="pricing" ref={sectionRef}>
       <div className="pr__bg" aria-hidden="true">
         <span className="pr__beam pr__beam--a" />
         <span className="pr__beam pr__beam--b" />

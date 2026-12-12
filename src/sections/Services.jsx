@@ -1,6 +1,4 @@
-
-
-import { Component, lazy, Suspense, useEffect, useRef, useState } from "react";
+import { Component, lazy, Suspense, useRef, useState } from "react";
 import {
   motion,
   useReducedMotion,
@@ -8,6 +6,7 @@ import {
   useTransform,
 } from "framer-motion";
 import ServiceCard3D from "../components/ServiceCard3D";
+import useSceneLifecycle from "../hooks/useSceneLifecycle";
 import {
   WebsiteVisual,
   LandingVisual,
@@ -103,8 +102,8 @@ export default function Services() {
   const reduced = useReducedMotion();
   const sectionRef = useRef(null);
   const [webgl] = useState(hasWebGL);
-  const [near, setNear] = useState(false);
-  const [visible, setVisible] = useState(false);
+  /* mounts the 3D scene when near, destroys it when far, pauses it off screen */
+  const { mount: mount3D, active } = useSceneLifecycle(sectionRef);
 
   /* Scroll parallax for glows and decorations */
   const { scrollYProgress } = useScroll({
@@ -114,21 +113,6 @@ export default function Services() {
   const y1 = useTransform(scrollYProgress, [0, 1], [100, -100]);
   const y2 = useTransform(scrollYProgress, [0, 1], [-80, 80]);
   const y3 = useTransform(scrollYProgress, [0, 1], [60, -140]);
-
-  /* Load the 3D background only when close, pause it when away */
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el || !("IntersectionObserver" in window)) return undefined;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        setVisible(entry.isIntersecting);
-        if (entry.isIntersecting) setNear(true);
-      },
-      { rootMargin: "200px 0px" }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
 
   const toContact = (e) => {
     e.preventDefault();
@@ -153,11 +137,11 @@ export default function Services() {
         </motion.span>
       </div>
 
-      {webgl && !reduced && near && (
+      {webgl && !reduced && mount3D && (
         <div className="sv__canvas" aria-hidden="true">
           <SceneBoundary>
             <Suspense fallback={null}>
-              <ServicesScene active={visible} />
+              <ServicesScene active={active} />
             </Suspense>
           </SceneBoundary>
         </div>

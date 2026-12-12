@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import FpsLimit from "./FpsLimit";
 
 /* Palette sampled from the RAY DIGITAL logo */
 const CYAN = "#1ac1fd";
@@ -13,12 +14,15 @@ function Studio() {
   const { gl, scene } = useThree();
   useEffect(() => {
     const pmrem = new THREE.PMREMGenerator(gl);
-    const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environment = env;
+    const room = new RoomEnvironment();
+    const target = pmrem.fromScene(room, 0.04);
+    scene.environment = target.texture;
+    /* free the temporary helpers right away; only the lighting texture is kept */
+    if (room.dispose) room.dispose();
+    pmrem.dispose();
     return () => {
       scene.environment = null;
-      env.dispose();
-      pmrem.dispose();
+      target.dispose();
     };
   }, [gl, scene]);
   return null;
@@ -149,12 +153,13 @@ export default function AboutScene({ active = true }) {
 
   return (
     <Canvas
-      frameloop={active ? "always" : "never"}
-      dpr={[1, mobile ? 1.25 : 1.6]}
+      frameloop={active ? "demand" : "never"}
+      dpr={[1, mobile ? 1.15 : 1.4]}
       camera={{ position: [0, 0, mobile ? 10.5 : 9], fov: 40 }}
       gl={{ antialias: !mobile, alpha: true, powerPreference: "high-performance" }}
       style={{ pointerEvents: "none" }}
     >
+      {active && <FpsLimit fps={30} />}
       <Studio />
       <ambientLight intensity={0.35} />
       <directionalLight position={[3, 4, 5]} intensity={1} />

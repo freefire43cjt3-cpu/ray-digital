@@ -1,0 +1,169 @@
+/* ============================================================
+   RAY DIGITAL: PERFORMANCE LAYER
+   Import this ONCE, after every other CSS file (see index.js).
+   It does not change how the site looks. It removes work the
+   browser repeats on every frame while you scroll.
+   To undo everything, delete the import line.
+   ============================================================ */
+
+/* 1. Pause CSS animations in sections that are off screen
+      (the data-offscreen flag is set by useSceneLifecycle) */
+[data-offscreen="true"] *,
+[data-offscreen="true"] *::before,
+[data-offscreen="true"] *::after {
+  animation-play-state: paused !important;
+}
+
+/* 2. Big soft glows are already radial gradients. Blurring them as well
+      forced the GPU to blur huge areas. The gradient alone looks the same. */
+.ab__blob,
+.sv__blob,
+.pj__blob,
+.pr__spot,
+.ab__glow {
+  filter: none !important;
+}
+
+/* 3. Moving grid floors: animating background-position repaints a huge
+      element every frame. Moving a layer with transform is free. */
+.hm__floor,
+.sv__floor {
+  overflow: hidden;
+  background-image: none !important;
+  animation: none !important;
+}
+.hm__floor::before,
+.sv__floor::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -64px;
+  bottom: 0;
+  background-size: 64px 64px;
+  will-change: transform;
+}
+.hm__floor::before {
+  background-image:
+    linear-gradient(rgba(60, 100, 255, 0.13) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(60, 100, 255, 0.13) 1px, transparent 1px);
+  animation: perf-floor 7s linear infinite;
+}
+.sv__floor::before {
+  background-image:
+    linear-gradient(rgba(60, 100, 255, 0.1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(60, 100, 255, 0.1) 1px, transparent 1px);
+  animation: perf-floor 9s linear infinite;
+}
+@keyframes perf-floor {
+  to { transform: translateY(64px); }
+}
+
+/* 4. Pulsing button glow: animating box-shadow repaints every frame.
+      Fading a pre-drawn glow with opacity does not. */
+.v2__cta {
+  animation: none !important;
+  box-shadow: 0 0 12px rgba(27, 94, 252, 0.7), 0 0 28px rgba(27, 94, 252, 0.4);
+}
+.v2__cta::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+  box-shadow: 0 0 18px rgba(26, 193, 253, 0.95), 0 0 40px rgba(150, 57, 252, 0.6);
+  opacity: 0;
+  animation: perf-glow 2.4s ease-in-out infinite;
+}
+@keyframes perf-glow {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 1; }
+}
+
+/* 5. Keep GPU layers only while a card is being used
+      (permanent will-change keeps every card in video memory) */
+.sv-card,
+.pr-card,
+.tc {
+  will-change: auto !important;
+}
+.sv-card:hover,
+.pr-card:hover,
+.tc:hover {
+  will-change: transform !important;
+}
+
+/* 6. The fixed Navbar re-blurs the whole page on every scroll frame.
+      Once scrolled it is almost opaque, so the blur is invisible. */
+.nav--scrolled .nav__bar {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: rgba(8, 8, 15, 0.94);
+}
+
+/* 7. Phones and tablets (iPhone Safari especially): glass blur over moving
+      content is the number one cause of scroll stutter. Turn the blur off
+      and make the glass a little more solid so it looks the same. */
+@media (max-width: 900px), (pointer: coarse) {
+  .nav__bar,
+  .menu,
+  .sv-glass,
+  .sv-link,
+  .pr-glass,
+  .pr-custom,
+  .pr-btn--ghost,
+  .tc,
+  .ab__chip,
+  .ab__btn--ghost,
+  .hm__btn--ghost,
+  .hm__chip,
+  .pj__controls,
+  .pj__tag,
+  .pj__tab,
+  .wf__device {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .sv-glass,
+  .pr-glass {
+    background:
+      radial-gradient(120% 60% at 50% 0%, rgba(var(--glow), 0.16), transparent 60%),
+      linear-gradient(165deg, rgba(26, 30, 58, 0.92), rgba(11, 13, 28, 0.96)) !important;
+  }
+  .pr-custom {
+    background:
+      radial-gradient(60% 120% at 0% 50%, rgba(150, 57, 252, 0.16), transparent 70%),
+      linear-gradient(160deg, rgba(26, 30, 58, 0.9), rgba(11, 13, 28, 0.95)) !important;
+  }
+  .tc {
+    background: linear-gradient(145deg, rgba(26, 30, 58, 0.9), rgba(12, 14, 28, 0.94)) !important;
+  }
+  .ab__chip {
+    background: linear-gradient(145deg, rgba(34, 38, 68, 0.94), rgba(16, 18, 36, 0.96)) !important;
+  }
+  .pj__controls,
+  .pj__tag {
+    background: rgba(10, 12, 28, 0.92) !important;
+  }
+  .menu {
+    background:
+      radial-gradient(circle at 85% 8%, rgba(150, 57, 252, 0.2), transparent 52%),
+      radial-gradient(circle at 5% 95%, rgba(26, 193, 253, 0.14), transparent 50%),
+      rgba(7, 7, 14, 0.98) !important;
+  }
+
+  /* the floors are hidden or still on small screens already */
+  .hm__floor::before,
+  .sv__floor::before {
+    animation: none;
+  }
+}
+
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .hm__floor::before,
+  .sv__floor::before,
+  .v2__cta::after {
+    animation: none !important;
+  }
+}
