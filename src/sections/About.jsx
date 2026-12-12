@@ -13,7 +13,7 @@ const AboutScene = lazy(() => import("../components/AboutScene"));
 
 /* ===== EDIT HERE ===== */
 /* Put your photo at: public/images/raymond.png */
-const PORTRAIT = `${process.env.PUBLIC_URL}/images/raymond.png`;
+const PORTRAIT = `${process.env.PUBLIC_URL}/images/mog.png`;
 const NAME = "Raymond";
 
 const CARDS = [
