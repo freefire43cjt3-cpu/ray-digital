@@ -1,12 +1,13 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion, useScroll } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import projects from "../data/projects";
 import WorkFallback from "../components/work/WorkFallback";
-import useSceneLifecycle from "../hooks/useSceneLifecycle";
+import useSceneLifecycle, { useOffscreenFlag } from "../hooks/useSceneLifecycle";
 import "./Projects.css";
 
 /* The heavy 3D code only downloads when the section is close to the screen */
 const WorkScene = lazy(() => import("../components/work/WorkScene"));
+
 const EASE = [0.22, 1, 0.36, 1];
 const container = {
   hidden: {},
@@ -57,6 +58,48 @@ function Arrow({ dir = "right" }) {
   );
 }
 
+/* The 3D scene lives in its own component. When the section scrolls in or out
+   of view only this updates, not the whole Projects section. It also tracks
+   the scroll position for the gentle 3D tilt, but only while the scene is on
+   screen and only on desktop (phones skip the scroll listener). */
+function SceneHost({ sectionRef, index, reduced, mobile, progress, hover, fallback }) {
+  const { mount, active } = useSceneLifecycle(sectionRef);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!active || mobile || reduced || !el) return undefined;
+    const update = () => {
+      const r = el.getBoundingClientRect();
+      const vh = window.innerHeight;
+      progress.current = Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height)));
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [active, mobile, reduced, sectionRef, progress]);
+
+  if (!mount) return null;
+  return (
+    <SceneBoundary fallback={fallback}>
+      <Suspense fallback={<span className="pj__loader" aria-label="Loading 3D preview" />}>
+        <WorkScene
+          projects={projects}
+          index={index}
+          active={active}
+          reduced={reduced}
+          mobile={mobile}
+          progress={progress}
+          hover={hover}
+        />
+      </Suspense>
+    </SceneBoundary>
+  );
+}
+
 export default function Projects() {
   const reduced = useReducedMotion();
   const total = projects.length;
@@ -70,8 +113,7 @@ export default function Projects() {
   const [mobile] = useState(
     () => window.matchMedia("(max-width: 768px), (pointer: coarse)").matches
   );
-  /* mounts the 3D scene when near, destroys it when far, pauses it off screen */
-  const { mount: mount3D, active } = useSceneLifecycle(sectionRef);
+  useOffscreenFlag(sectionRef); /* pauses CSS animations while off screen */
 
   const project = projects[view.index];
 
@@ -84,19 +126,6 @@ export default function Projects() {
     (i) =>
       setView((v) => (i === v.index ? v : { index: i, dir: i > v.index ? 1 : -1 })),
     []
-  );
-
-  /* Scroll position feeds a gentle tilt in the 3D scene */
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start end", "end start"],
-  });
-  useEffect(
-    () =>
-      scrollYProgress.on("change", (v) => {
-        progress.current = v;
-      }),
-    [scrollYProgress]
   );
 
   const onKeyDown = (e) => {
@@ -192,21 +221,15 @@ export default function Projects() {
 
             <div className="pj__canvas">
               {webgl ? (
-                mount3D && (
-                  <SceneBoundary fallback={fallback}>
-                    <Suspense fallback={<span className="pj__loader" aria-label="Loading 3D preview" />}>
-                      <WorkScene
-                        projects={projects}
-                        index={view.index}
-                        active={active}
-                        reduced={Boolean(reduced)}
-                        mobile={mobile}
-                        progress={progress}
-                        hover={hover}
-                      />
-                    </Suspense>
-                  </SceneBoundary>
-                )
+                <SceneHost
+                  sectionRef={sectionRef}
+                  index={view.index}
+                  reduced={Boolean(reduced)}
+                  mobile={mobile}
+                  progress={progress}
+                  hover={hover}
+                  fallback={fallback}
+                />
               ) : (
                 fallback
               )}

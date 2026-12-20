@@ -156,7 +156,7 @@ export default function AboutScene({ active = true }) {
       frameloop={active ? "demand" : "never"}
       dpr={[1, mobile ? 1.15 : 1.4]}
       camera={{ position: [0, 0, mobile ? 10.5 : 9], fov: 40 }}
-      gl={{ antialias: !mobile, alpha: true, powerPreference: "high-performance" }}
+      gl={{ antialias: !mobile, alpha: true }}
       style={{ pointerEvents: "none" }}
     >
       {active && <FpsLimit fps={30} />}

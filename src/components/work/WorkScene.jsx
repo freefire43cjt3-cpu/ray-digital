@@ -43,7 +43,11 @@ function makeCanvasTexture(size, scale, paint) {
   paint(ctx);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 8;
+  /* screens are drawn flat and face the camera, so mipmaps are not needed.
+     Skipping them saves a third of the texture memory and the build time. */
+  texture.generateMipmaps = false;
+  texture.minFilter = THREE.LinearFilter;
+  texture.anisotropy = 4;
   return { canvas, ctx, texture };
 }
 
@@ -51,13 +55,15 @@ function useTextures(projects, mobile) {
   const invalidate = useThree((s) => s.invalidate);
 
   const set = useMemo(() => {
-    const scale = mobile ? 0.75 : 1;
+    /* The stage shows the screen at roughly 600px, so 1024px wide is plenty */
+    const scale = mobile ? 0.6 : 0.8;
     return {
-      keys: makeCanvasTexture(KEYS, 1, (c) => paintKeyboard(c)),
+      keys: makeCanvasTexture(KEYS, mobile ? 0.5 : 0.75, (c) => paintKeyboard(c)),
       items: projects.map((p) => ({
         screen: makeCanvasTexture(DESKTOP, scale, (c) => paintDesktop(c, p)),
-        phone: makeCanvasTexture(PHONE, scale, (c) => paintPhone(c, p)),
-        card: makeCanvasTexture(CARD, scale, (c) => paintCard(c, p)),
+        /* only the devices that use them get a phone or card texture */
+        phone: p.device === "laptop" ? makeCanvasTexture(PHONE, scale, (c) => paintPhone(c, p)) : null,
+        card: p.device === "monitor" ? makeCanvasTexture(CARD, scale, (c) => paintCard(c, p)) : null,
       })),
     };
   }, [projects, mobile]);
@@ -82,7 +88,7 @@ function useTextures(projects, mobile) {
     };
     projects.forEach((p, i) => {
       swap(set.items[i].screen, p.image);
-      swap(set.items[i].phone, p.mobileImage);
+      if (set.items[i].phone) swap(set.items[i].phone, p.mobileImage);
     });
     return () => {
       alive = false;
@@ -94,8 +100,8 @@ function useTextures(projects, mobile) {
       set.keys.texture.dispose();
       set.items.forEach((it) => {
         it.screen.texture.dispose();
-        it.phone.texture.dispose();
-        it.card.texture.dispose();
+        if (it.phone) it.phone.texture.dispose();
+        if (it.card) it.card.texture.dispose();
       });
     },
     [set]
@@ -296,7 +302,7 @@ function Monitor({ tex, cardTex, showCard, accent }) {
    ============================================================ */
 function Model({ project, tex, keys, reduced }) {
   const showCompanion = !project.image;
-  const phoneTex = tex.phone.texture;
+  const phoneTex = tex.phone ? tex.phone.texture : null;
   const showPhone = showCompanion || Boolean(project.mobileImage);
 
   if (project.device === "browser") {
@@ -314,8 +320,8 @@ function Model({ project, tex, keys, reduced }) {
       <group scale={0.82}>
         <Monitor
           tex={tex.screen.texture}
-          cardTex={tex.card.texture}
-          showCard={showCompanion}
+          cardTex={tex.card ? tex.card.texture : null}
+          showCard={showCompanion && Boolean(tex.card)}
           accent={project.accent}
         />
       </group>
@@ -513,7 +519,7 @@ export default function WorkScene({ projects, index, active = true, reduced = fa
       frameloop={reduced || active ? "demand" : "never"}
       dpr={dpr}
       camera={{ position: [0, 1.7, mobile ? 10.4 : 8.6], fov: 35 }}
-      gl={{ antialias: !mobile, alpha: true, powerPreference: "high-performance" }}
+      gl={{ antialias: !mobile, alpha: true }}
       onCreated={({ camera }) => camera.lookAt(0, 1.2, 0)}
       style={{ pointerEvents: "none" }}
     >

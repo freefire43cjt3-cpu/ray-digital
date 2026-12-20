@@ -6,7 +6,7 @@ import {
   useTransform,
 } from "framer-motion";
 import TiltCard from "../components/TiltCard";
-import useSceneLifecycle from "../hooks/useSceneLifecycle";
+import useSceneLifecycle, { useOffscreenFlag } from "../hooks/useSceneLifecycle";
 import "./About.css";
 
 const AboutScene = lazy(() => import("../components/AboutScene"));
@@ -90,6 +90,44 @@ function scrollToId(ids, reduced) {
   window.scrollTo({ top, behavior: reduced ? "auto" : "smooth" });
 }
 
+/* The 3D layer lives in its own component. When it scrolls in or out of view
+   only this small component updates, not the whole About section. */
+function SceneHost({ sectionRef }) {
+  const { mount, active } = useSceneLifecycle(sectionRef);
+  if (!mount) return null;
+  return (
+    <div className="ab__canvas">
+      <SceneBoundary>
+        <Suspense fallback={null}>
+          <AboutScene active={active} />
+        </Suspense>
+      </SceneBoundary>
+    </div>
+  );
+}
+
+/* Background glows. Plain version, used on phones and with reduced motion. */
+function GlowLayers({ y1, y2 }) {
+  return (
+    <div className="ab__bg" aria-hidden="true">
+      <motion.span className="ab__blob ab__blob--a" style={y1 ? { y: y1 } : undefined} />
+      <motion.span className="ab__blob ab__blob--b" style={y2 ? { y: y2 } : undefined} />
+      <span className="ab__dots" />
+    </div>
+  );
+}
+
+/* Same glows, drifting as you scroll (desktop only, so phones skip the scroll tracking) */
+function ParallaxGlows({ sectionRef }) {
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end start"],
+  });
+  const y1 = useTransform(scrollYProgress, [0, 1], [90, -90]);
+  const y2 = useTransform(scrollYProgress, [0, 1], [-70, 70]);
+  return <GlowLayers y1={y1} y2={y2} />;
+}
+
 export default function About() {
   const reduced = useReducedMotion();
   const sectionRef = useRef(null);
@@ -99,16 +137,7 @@ export default function About() {
     () => window.matchMedia("(pointer: coarse)").matches
   );
   const [photoOk, setPhotoOk] = useState(true);
-  /* mounts the 3D scene when near, destroys it when far, pauses it off screen */
-  const { mount: mount3D, active } = useSceneLifecycle(sectionRef);
-
-  /* Scroll parallax for the background glows */
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start end", "end start"],
-  });
-  const y1 = useTransform(scrollYProgress, [0, 1], [90, -90]);
-  const y2 = useTransform(scrollYProgress, [0, 1], [-70, 70]);
+  useOffscreenFlag(sectionRef); /* pauses CSS animations while off screen */
 
   /* Mouse parallax: sets --mx / --my (-1 to 1) on the portrait area */
   useEffect(() => {
@@ -155,17 +184,7 @@ export default function About() {
 
   return (
     <section className="ab" id="about" ref={sectionRef}>
-      <div className="ab__bg" aria-hidden="true">
-        <motion.span
-          className="ab__blob ab__blob--a"
-          style={reduced ? undefined : { y: y1 }}
-        />
-        <motion.span
-          className="ab__blob ab__blob--b"
-          style={reduced ? undefined : { y: y2 }}
-        />
-        <span className="ab__dots" />
-      </div>
+      {reduced || coarse ? <GlowLayers /> : <ParallaxGlows sectionRef={sectionRef} />}
 
       <div className="ab__inner">
         {/* ===== Portrait + 3D ===== */}
@@ -177,15 +196,7 @@ export default function About() {
           viewport={{ once: true, margin: "-80px" }}
           transition={{ duration: 1, ease: EASE }}
         >
-          {webgl && !reduced && mount3D && (
-            <div className="ab__canvas">
-              <SceneBoundary>
-                <Suspense fallback={null}>
-                  <AboutScene active={active} />
-                </Suspense>
-              </SceneBoundary>
-            </div>
-          )}
+          {webgl && !reduced && <SceneHost sectionRef={sectionRef} />}
 
           <div className="ab__stage">
             {/* Orbital rings (pure CSS 3D) */}
@@ -215,6 +226,8 @@ export default function About() {
                     <img
                       src={PORTRAIT}
                       alt={`Portrait of ${NAME}`}
+                      loading="lazy"
+                      decoding="async"
                       onError={() => setPhotoOk(false)}
                       draggable="false"
                     />
@@ -232,7 +245,7 @@ export default function About() {
                         <path d="M10 56c2-12 11-18 22-18s20 6 22 18" />
                       </svg>
                       <strong>Your photo here</strong>
-                      <code>public/images/raymond.png</code>
+                      <code>public/images/mog.png</code>
                     </div>
                   )}
                 </div>

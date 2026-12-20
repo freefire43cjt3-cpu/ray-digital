@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { useReducedMotion } from "framer-motion";
+import useTilt from "../hooks/useTilt";
 import "./ServiceCard3D.css";
 
 /* One 3D glass service card.
@@ -21,31 +22,15 @@ export default function ServiceCard3D({
     typeof window !== "undefined" &&
     !window.matchMedia("(pointer: coarse)").matches;
 
-  const onMove = (e) => {
-    if (!canTilt || !ref.current) return;
-    const el = ref.current;
-    const r = el.getBoundingClientRect();
-    const px = (e.clientX - r.left) / r.width;
-    const py = (e.clientY - r.top) / r.height;
-    el.style.setProperty("--rx", `${((0.5 - py) * 14).toFixed(2)}deg`);
-    el.style.setProperty("--ry", `${((px - 0.5) * 16).toFixed(2)}deg`);
-    el.style.setProperty("--gx", `${(px * 100).toFixed(1)}%`);
-    el.style.setProperty("--gy", `${(py * 100).toFixed(1)}%`);
-  };
-
-  const onLeave = () => {
-    if (!ref.current) return;
-    ref.current.style.setProperty("--rx", "0deg");
-    ref.current.style.setProperty("--ry", "0deg");
-  };
+  const tilt = useTilt(ref, { enabled: canTilt, maxX: 14, maxY: 16 });
 
   return (
     <div className="sv-float" style={{ "--delay": `${delay}s` }}>
       <article
         ref={ref}
         className={`sv-card sv-card--${tone}`}
-        onPointerMove={onMove}
-        onPointerLeave={onLeave}
+        onPointerMove={tilt.onPointerMove}
+        onPointerLeave={tilt.onPointerLeave}
       >
         <span className="sv-glass" aria-hidden="true" />
         <span className="sv-edge" aria-hidden="true" />

@@ -183,7 +183,7 @@ export default function ServicesScene({ active = true }) {
       frameloop={active ? "demand" : "never"}
       dpr={mobile ? 1 : [1, 1.25]}
       camera={{ position: [0, 0, 10], fov: 40 }}
-      gl={{ antialias: !mobile, alpha: true, powerPreference: "high-performance" }}
+      gl={{ antialias: false, alpha: true }}
       style={{ pointerEvents: "none" }}
     >
       {active && <FpsLimit fps={30} />}

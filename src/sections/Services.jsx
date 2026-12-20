@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, useRef, useState } from "react";
+import { Component, lazy, Suspense, useCallback, useRef, useState } from "react";
 import {
   motion,
   useReducedMotion,
@@ -6,7 +6,7 @@ import {
   useTransform,
 } from "framer-motion";
 import ServiceCard3D from "../components/ServiceCard3D";
-import useSceneLifecycle from "../hooks/useSceneLifecycle";
+import useSceneLifecycle, { useOffscreenFlag } from "../hooks/useSceneLifecycle";
 import {
   WebsiteVisual,
   LandingVisual,
@@ -98,14 +98,43 @@ function Cube({ className }) {
   );
 }
 
-export default function Services() {
-  const reduced = useReducedMotion();
-  const sectionRef = useRef(null);
-  const [webgl] = useState(hasWebGL);
-  /* mounts the 3D scene when near, destroys it when far, pauses it off screen */
-  const { mount: mount3D, active } = useSceneLifecycle(sectionRef);
+/* The 3D layer lives in its own component. When it scrolls in or out of view
+   only this small component updates, not the whole Services section. */
+function SceneHost({ sectionRef }) {
+  const { mount, active } = useSceneLifecycle(sectionRef);
+  if (!mount) return null;
+  return (
+    <div className="sv__canvas" aria-hidden="true">
+      <SceneBoundary>
+        <Suspense fallback={null}>
+          <ServicesScene active={active} />
+        </Suspense>
+      </SceneBoundary>
+    </div>
+  );
+}
 
-  /* Scroll parallax for glows and decorations */
+/* Background glows and decorations. Plain version, used on phones and with reduced motion. */
+function BackLayers({ y1, y2, y3 }) {
+  const at = (y) => (y ? { y } : undefined);
+  return (
+    <div className="sv__bg" aria-hidden="true">
+      <motion.span className="sv__blob sv__blob--a" style={at(y1)} />
+      <motion.span className="sv__blob sv__blob--b" style={at(y2)} />
+      <span className="sv__floor" />
+      <motion.span className="sv__deco sv__deco--ring" style={at(y3)} />
+      <motion.span className="sv__deco sv__deco--cube1" style={at(y2)}>
+        <Cube className="" />
+      </motion.span>
+      <motion.span className="sv__deco sv__deco--cube2" style={at(y1)}>
+        <Cube className="sv__cube--sm" />
+      </motion.span>
+    </div>
+  );
+}
+
+/* Same layers, drifting as you scroll (desktop only, so phones skip the scroll tracking) */
+function ParallaxBackLayers({ sectionRef }) {
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ["start end", "end start"],
@@ -113,39 +142,32 @@ export default function Services() {
   const y1 = useTransform(scrollYProgress, [0, 1], [100, -100]);
   const y2 = useTransform(scrollYProgress, [0, 1], [-80, 80]);
   const y3 = useTransform(scrollYProgress, [0, 1], [60, -140]);
+  return <BackLayers y1={y1} y2={y2} y3={y3} />;
+}
 
-  const toContact = (e) => {
-    e.preventDefault();
-    scrollToId(["contact", "contact-us"], reduced);
-  };
+export default function Services() {
+  const reduced = useReducedMotion();
+  const sectionRef = useRef(null);
+  const [webgl] = useState(hasWebGL);
+  const [coarse] = useState(() => window.matchMedia("(pointer: coarse)").matches);
+  useOffscreenFlag(sectionRef); /* pauses CSS animations while off screen */
+
+  const toContact = useCallback(
+    (e) => {
+      e.preventDefault();
+      scrollToId(["contact", "contact-us"], reduced);
+    },
+    [reduced]
+  );
 
   const initial = reduced ? "show" : "hidden";
 
   return (
     <section className="sv" id="services" ref={sectionRef}>
       {/* Background */}
-      <div className="sv__bg" aria-hidden="true">
-        <motion.span className="sv__blob sv__blob--a" style={reduced ? undefined : { y: y1 }} />
-        <motion.span className="sv__blob sv__blob--b" style={reduced ? undefined : { y: y2 }} />
-        <span className="sv__floor" />
-        <motion.span className="sv__deco sv__deco--ring" style={reduced ? undefined : { y: y3 }} />
-        <motion.span className="sv__deco sv__deco--cube1" style={reduced ? undefined : { y: y2 }}>
-          <Cube className="" />
-        </motion.span>
-        <motion.span className="sv__deco sv__deco--cube2" style={reduced ? undefined : { y: y1 }}>
-          <Cube className="sv__cube--sm" />
-        </motion.span>
-      </div>
+      {reduced || coarse ? <BackLayers /> : <ParallaxBackLayers sectionRef={sectionRef} />}
 
-      {webgl && !reduced && mount3D && (
-        <div className="sv__canvas" aria-hidden="true">
-          <SceneBoundary>
-            <Suspense fallback={null}>
-              <ServicesScene active={active} />
-            </Suspense>
-          </SceneBoundary>
-        </div>
-      )}
+      {webgl && !reduced && <SceneHost sectionRef={sectionRef} />}
 
       <div className="sv__inner">
         {/* Heading */}

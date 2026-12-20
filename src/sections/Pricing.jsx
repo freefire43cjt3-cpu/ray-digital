@@ -1,7 +1,8 @@
 import { useRef } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import pricingConfig from "../data/pricingConfig";
-import useSceneLifecycle from "../hooks/useSceneLifecycle";
+import { useOffscreenFlag } from "../hooks/useSceneLifecycle";
+import useTilt from "../hooks/useTilt";
 import "./Pricing.css";
 
 const EASE = [0.22, 1, 0.36, 1];
@@ -71,22 +72,7 @@ function PackageCard({ pkg, currency, index, reduced }) {
     !window.matchMedia("(pointer: coarse)").matches;
   const price = readPrice(pkg.price);
 
-  const onMove = (e) => {
-    if (!canTilt || !ref.current) return;
-    const el = ref.current;
-    const r = el.getBoundingClientRect();
-    const px = (e.clientX - r.left) / r.width;
-    const py = (e.clientY - r.top) / r.height;
-    el.style.setProperty("--rx", `${((0.5 - py) * 12).toFixed(2)}deg`);
-    el.style.setProperty("--ry", `${((px - 0.5) * 14).toFixed(2)}deg`);
-    el.style.setProperty("--gx", `${(px * 100).toFixed(1)}%`);
-    el.style.setProperty("--gy", `${(py * 100).toFixed(1)}%`);
-  };
-  const onLeave = () => {
-    if (!ref.current) return;
-    ref.current.style.setProperty("--rx", "0deg");
-    ref.current.style.setProperty("--ry", "0deg");
-  };
+  const tilt = useTilt(ref, { enabled: canTilt, maxX: 12, maxY: 14 });
 
   return (
     <motion.div className={`pr-item ${pkg.highlight ? "is-featured" : ""}`} variants={cardIn}>
@@ -95,8 +81,8 @@ function PackageCard({ pkg, currency, index, reduced }) {
           ref={ref}
           className={`pr-card pr-card--${pkg.tone}`}
           aria-labelledby={`pr-${pkg.id}`}
-          onPointerMove={onMove}
-          onPointerLeave={onLeave}
+          onPointerMove={tilt.onPointerMove}
+          onPointerLeave={tilt.onPointerLeave}
         >
           <span className="pr-glass" aria-hidden="true" />
           <span className="pr-edge" aria-hidden="true" />
@@ -148,7 +134,7 @@ function PackageCard({ pkg, currency, index, reduced }) {
 export default function Pricing() {
   const reduced = useReducedMotion();
   const sectionRef = useRef(null);
-  useSceneLifecycle(sectionRef, { scene: false }); /* pauses the CSS animations while off screen */
+  useOffscreenFlag(sectionRef); /* pauses the CSS animations while off screen */
   const { section, currency, packages, custom, note } = pricingConfig;
   const initial = reduced ? "show" : "hidden";
 

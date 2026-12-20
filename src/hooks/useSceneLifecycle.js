@@ -1,5 +1,20 @@
 import { useEffect, useState } from "react";
 
+/* Only sets data-offscreen on the section (no React state, so the section
+   never re-renders when it scrolls in or out). Use this in a section that has
+   no 3D scene, or in the parent of a section whose scene lives in a child. */
+export function useOffscreenFlag(ref) {
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !("IntersectionObserver" in window)) return undefined;
+    const io = new IntersectionObserver(([entry]) => {
+      el.dataset.offscreen = entry.isIntersecting ? "false" : "true";
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [ref]);
+}
+
 /* Controls the life of a section's 3D scene.
 
    mount   true while the section is within `mountMargin` px of the screen.
@@ -17,7 +32,7 @@ import { useEffect, useState } from "react";
    performance.css pause that section's CSS animations while it is off screen. */
 export default function useSceneLifecycle(
   ref,
-  { mountMargin = 500, unmountMargin = 1400, scene = true } = {}
+  { mountMargin = 400, unmountMargin = 850, scene = true } = {}
 ) {
   const [mount, setMount] = useState(false);
   const [active, setActive] = useState(false);
@@ -42,7 +57,6 @@ export default function useSceneLifecycle(
       setActive(on);
       el.dataset.offscreen = on ? "false" : "true";
     });
-
     /* sections without a 3D scene only need the on-screen flag */
     if (!scene) return () => onScreen.disconnect();
 

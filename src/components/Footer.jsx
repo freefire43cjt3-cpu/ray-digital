@@ -177,7 +177,7 @@ export default function Footer() {
         <div className="ft-grid">
           <motion.div className="ft-brand" variants={rise}>
             <a href="#home" className="ft-logo" onClick={(e) => goTo(e, ["home", "hero"])} aria-label={`${BRAND.name}, back to top`}>
-              <img src={logo} alt="" draggable="false" />
+              <img src={logo} alt="" width="53" height="44" loading="lazy" decoding="async" draggable="false" />
               <span>{BRAND.name}</span>
             </a>
             <p className="ft-tagline">{BRAND.tagline}</p>
