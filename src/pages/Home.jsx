@@ -6,6 +6,7 @@ import About from "../sections/About";
 import Services from "../sections/Services";
 import Work from "../sections/Projects";
 import Pricing from "../sections/Pricing";
+import FAQ from "../components/FAQ/FAQ";
 import Testimonials from "../sections/Testimonials";
 import WhatsAppButton from "../components/WhatsAppButton";
 import Preloader from "../components/Preloader";
@@ -28,6 +29,7 @@ const { mount: mount3D, active } = useSceneLifecycle(sectionRef);
         <Services />
         <Work />
         <Pricing />
+        <FAQ />
         <Testimonials />
         <WhatsAppButton />
         <Preloader />
