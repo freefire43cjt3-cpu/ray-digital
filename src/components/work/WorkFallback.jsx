@@ -3,8 +3,6 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { DESKTOP, paintDesktop, paintImageCover, resolveSrc } from "./ScreenArt";
 import "./WorkFallback.css";
 
-/* Shown when WebGL is not available (or the 3D scene fails to start).
-   A CSS 3D browser window that holds the same preview or screenshot. */
 
 function Preview({ project }) {
   const ref = useRef(null);
