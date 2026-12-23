@@ -6,6 +6,46 @@
    To undo everything, delete the import line.
    ============================================================ */
 
+/* 0. Safety: make sure widths include padding inside every section, even if
+      global.css has no box-sizing reset (otherwise "width: 100%" buttons
+      stick out past the screen edge on phones) */
+.hm *, .hm *::before, .hm *::after,
+.ab *, .ab *::before, .ab *::after,
+.sv *, .sv *::before, .sv *::after,
+.pj *, .pj *::before, .pj *::after,
+.pr *, .pr *::before, .pr *::after,
+.ct *, .ct *::before, .ct *::after,
+.faq *, .faq *::before, .faq *::after,
+.ft *, .ft *::before, .ft *::after {
+  box-sizing: border-box;
+}
+
+/* 0b. Accessibility: skip link (see the <main> note in the audit) */
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 2000;
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: #1b5efc;
+  color: #f6f6fc;
+  font-weight: 700;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+.skip-link:focus {
+  transform: none;
+  outline: 2px solid #1ac1fd;
+  outline-offset: 3px;
+}
+
+/* 0c. Easier tapping on touch screens */
+@media (pointer: coarse) {
+  .ft-link { padding: 9px 0; }
+  .ft-contact { padding: 6px 0; }
+}
+
 /* 1. Pause CSS animations in sections that are off screen
       (the data-offscreen flag is set by useSceneLifecycle) */
 [data-offscreen="true"] *,
